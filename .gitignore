@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+#secrets
+.env
+.env.*
+!.env.exemple
+
+#SQLite
+.db
+.sqlite
+
+#frontend
+node_modules/
+dist/
