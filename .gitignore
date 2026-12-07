@@ -240,3 +240,10 @@ dist/
 #IDE 
 vscode/
 .idea/
+
+#python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
