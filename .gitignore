@@ -228,8 +228,10 @@ __marimo__/
 !.env.exemple
 
 #SQLite
-.db
-.sqlite
+*.db
+*.sqlite
+*.sqlite3
+
 
 #frontend
 node_modules/
