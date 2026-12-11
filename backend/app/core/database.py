@@ -1,6 +1,6 @@
 from pathlib import Path
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import sessionmaker,declarative_base
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -23,10 +23,13 @@ SessionLocal=sessionmaker(
      bind=engine
 )
 
+Base=declarative_base()
+
 def get_db():
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
+
 
