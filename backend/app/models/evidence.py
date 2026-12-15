@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    Column, Integer, Text, ForeignKey, ForeignKeyConstraint,
+    Column, Integer, Text, ForeignKeyConstraint,
     CheckConstraint, UniqueConstraint, text
 )
 from app.core.database import Base
