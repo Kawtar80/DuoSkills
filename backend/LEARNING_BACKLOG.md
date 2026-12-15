@@ -25,6 +25,10 @@ Update the **Status** column as you study: `Not studied` → `Partial` → `Unde
 | 18 | Environment configuration & secret management | `core/config.py`, `.env.exemple` | Never hardcode secrets; rotation consequences | Low | Not studied |
 | 19 | Soft delete / anonymization (GDPR) | `crud/accounts.py` | Deleting personal data without breaking history | Low | Not studied |
 | 20 | Explainable scoring | `services/trust.py` | Trust must be justified, not arbitrary | Low | Not studied |
+| 21 | CORS (origins, preflight `OPTIONS`, why no `*` with credentials) | `core/config.py`, `main.py` | Needed for the browser frontend; a misconfiguration lets any site call the API | High | Not studied |
+| 22 | Sybil attacks and identity trust (fake accounts vouching for each other) | `services/trust.py`, DEVELOPMENT_NOTES §17 | The main remaining limitation of the trust model | High | Not studied |
+| 23 | Deriving state from an audit log | `services/documents.py::authenticated_in_verification` | How per-verification authenticity is proven without a new column | Medium | Not studied |
+| 24 | Regression tests from security findings | `tests/test_audit_regressions.py` | Each fixed vulnerability stays fixed | Medium | Not studied |
 
 ## Recommended learning order
 
@@ -35,7 +39,8 @@ Update the **Status** column as you study: `Not studied` → `Partial` → `Unde
 5. **pytest** (#9): run `pytest -v tests/test_workflow.py`, then read it step by step.
 6. **Auth** (#6, #5, #4): hashing, tokens, then ownership.
 7. **Trust features** (#11, #12, #13, #16): documents, signatures, history.
-8. The rest (#17–#20).
+8. **CORS and identity trust** (#21, #22).
+9. The rest (#17–#20, #23, #24).
 
 Suggested exercise: trace `POST /verifications/{id}/complete` from
 `api/verifications.py` → `services/verifications.py::complete` → triggers in

@@ -34,10 +34,12 @@ from app.models import (
     Document,
     Evidence,
     Experience,
+    ExperienceSkill,
     JustificationDocument,
     Recommendation,
     RecommendationDocument,
     RecommendationSkill,
+    Recommender,
     VerificationEvidence,
     VerificationEvidenceJustification,
 )
@@ -59,6 +61,11 @@ def _mac(recommender_id: int, content_hash: str, key_id: str) -> str:
 
 def _experience_payload(db: Session, experience_id: int) -> dict:
     experience = db.get(Experience, experience_id)
+    # Audit fix H1: the skills the experience claims are part of what is signed,
+    # so adding/removing a skill afterwards (even directly in the DB) is detected.
+    skill_ids = sorted(
+        db.scalars(select(ExperienceSkill.skill_id).where(ExperienceSkill.experience_id == experience_id))
+    )
     return {
         "experience_id": experience.experience_id,
         "student_id": experience.student_id,
@@ -66,6 +73,7 @@ def _experience_payload(db: Session, experience_id: int) -> dict:
         "description": experience.description,
         "start_date": experience.start_date,
         "end_date": experience.end_date,
+        "skill_ids": skill_ids,
     }
 
 
@@ -173,34 +181,119 @@ def sign_verification_evidence(
     return signature
 
 
-def check_signature(db: Session, signature: DigitalSignature) -> dict:
-    """Recompute hash and HMAC from the current data. Read-only."""
+IDENTITY_DISCLAIMER = (
+    "The signer is identified by the name and email of a DuoSkills recommender account. "
+    "This identity is NOT verified against a real-world identity."
+)
+
+
+def _documents_intact(db: Session, payload: dict) -> tuple[bool, list[int]]:
+    """Audit fix M2: re-hash the ACTUAL stored files of every signed document.
+
+    Returns (all_intact, ids_of_missing_or_modified_documents). Never raises:
+    a missing file, a missing row or an invalid storage path counts as "not intact".
+    """
+    # Local import: documents -> access -> ... must not import signatures at load time.
+    from app.services.documents import sha256_of_file, storage_path
+
+    broken = []
+    for item in payload.get("documents", []):
+        document = db.get(Document, item["document_id"])
+        try:
+            computed = sha256_of_file(storage_path(document)) if document else None
+        except Exception:
+            computed = None
+        if computed is None or not hmac.compare_digest(computed, item["file_hash"]):
+            broken.append(item["document_id"])
+    return not broken, broken
+
+
+def _current_payload(db: Session, signature: DigitalSignature) -> dict | None:
+    """Rebuild the signed payload from current data, or None if the signed
+    record no longer exists (only possible by bypassing the triggers)."""
     if signature.recommendation_id is not None:
-        payload = recommendation_payload(db, db.get(Recommendation, signature.recommendation_id))
-    else:
-        link = db.get(VerificationEvidence, (signature.verification_id, signature.evidence_id))
-        payload = verification_evidence_payload(db, signature.recommender_id, link)
+        rec = db.get(Recommendation, signature.recommendation_id)
+        return recommendation_payload(db, rec) if rec else None
+    link = db.get(VerificationEvidence, (signature.verification_id, signature.evidence_id))
+    return verification_evidence_payload(db, signature.recommender_id, link) if link else None
+
+
+def check_signature(db: Session, signature: DigitalSignature) -> dict:
+    """Recompute content hash, HMAC and file hashes from current data. Read-only.
+
+    Fails safely: any problem gives valid=False with an explanation, never a 500.
+    """
+    result = {
+        "signature_id": signature.signature_id,
+        "valid": False,
+        "content_hash_matches": False,
+        "signature_matches": False,
+        "files_intact": False,
+        "current_content_hash": "",
+        "identity_disclaimer": IDENTITY_DISCLAIMER,
+    }
+    try:
+        payload = _current_payload(db, signature)
+    except Exception:
+        payload = None
+    if payload is None:
+        return {**result, "detail": "The signed record no longer exists or cannot be read"}
+
     current_hash = _canonical_hash(payload)
     hash_ok = hmac.compare_digest(current_hash, signature.signed_content_hash)
+    files_ok, broken = _documents_intact(db, payload)
 
     if signature.algorithm != ALGORITHM or signature.certificate_reference != settings.signature_key_id:
         mac_ok, detail = False, "Signature uses an unknown algorithm or key"
     else:
         expected = _mac(signature.recommender_id, signature.signed_content_hash, signature.certificate_reference)
         mac_ok = hmac.compare_digest(expected, signature.signature_value)
-        if hash_ok and mac_ok:
-            detail = "Signature is valid: signed content is unchanged"
-        elif not mac_ok:
+        if not mac_ok:
             detail = "Signature value does not match: the signature record was forged or altered"
-        else:
+        elif not hash_ok:
             detail = "Signed content has changed since signing"
+        elif not files_ok:
+            detail = f"Signed document files are missing or modified: {broken}"
+        else:
+            detail = "Signature is valid: signed content and files are unchanged"
     return {
-        "signature_id": signature.signature_id,
-        "valid": hash_ok and mac_ok,
+        **result,
+        "valid": hash_ok and mac_ok and files_ok,
         "content_hash_matches": hash_ok,
         "signature_matches": mac_ok,
+        "files_intact": files_ok,
         "current_content_hash": current_hash,
         "detail": detail,
+    }
+
+
+def recommender_identity(db: Session, recommender_id: int) -> dict:
+    """Who vouched: shown so readers can judge the source themselves.
+    `identity_verified` is always False (see IDENTITY_DISCLAIMER)."""
+    recommender = db.get(Recommender, recommender_id)
+    return {
+        "recommender_id": recommender_id,
+        "name": recommender.name,
+        "email": recommender.email,
+        "identity_verified": False,
+    }
+
+
+def to_out(db: Session, signature: DigitalSignature) -> dict:
+    return {
+        "signature_id": signature.signature_id,
+        "recommender_id": signature.recommender_id,
+        "recommendation_id": signature.recommendation_id,
+        "verification_id": signature.verification_id,
+        "evidence_id": signature.evidence_id,
+        "algorithm": signature.algorithm,
+        "signature_value": signature.signature_value,
+        "signed_content_hash": signature.signed_content_hash,
+        "signed_content_reference": signature.signed_content_reference,
+        "certificate_reference": signature.certificate_reference,
+        "verification_status": signature.verification_status,
+        "signed_at": signature.signed_at,
+        "signer": recommender_identity(db, signature.recommender_id),
     }
 
 

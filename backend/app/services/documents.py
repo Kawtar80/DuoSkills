@@ -29,6 +29,7 @@ from app.models import (
     Recommendation,
     RecommendationDocument,
     Verification,
+    VerificationHistory,
     VerificationJustification,
 )
 from app.services import history
@@ -234,18 +235,63 @@ def set_authenticity(db: Session, recommender: CurrentUser, document_id: int, st
             raise ConflictError("Document integrity check failed: it cannot be authenticated")
 
     old_status = document.authenticity_status
-    document.authenticity_status = status
+    if status != old_status:
+        # Only write the row when the value changes. Confirming an existing
+        # status is a history-only action, which also works for a document
+        # frozen by another completed verification (the trigger forbids any
+        # UPDATE of such a document).
+        document.authenticity_status = status
     for verification in drafts:
         history.record(
             db,
             verification.verification_id,
             recommender,
             "STATUS_CHANGED",
-            f"Document #{document_id} authenticity: {old_status} -> {status}",
+            authenticity_event_description(document_id, old_status, status),
         )
     commit_or_conflict(db)
     db.refresh(document)
     return document
+
+
+# --- Per-verification authenticity (audit fix M1) ------------------------------
+#
+# Document.authenticity_status is global: a document marked AUTHENTIC in one
+# verification would otherwise count in every other one. The schema has no
+# per-verification authenticity column (and must not be changed), so the
+# per-verification decision is read from the append-only history, written in
+# one exact format by authenticity_event_description() below.
+
+
+def _authenticity_prefix(document_id: int) -> str:
+    # The ":" after the id keeps "#1" from matching "#12".
+    return f"Document #{document_id} authenticity:"
+
+
+def authenticity_event_description(document_id: int, old_status: str, new_status: str) -> str:
+    return f"{_authenticity_prefix(document_id)} {old_status} -> {new_status}"
+
+
+def authenticated_in_verification(db: Session, verification: Verification, document_id: int) -> bool:
+    """True if THIS verification's recommender, inside THIS verification,
+    last recorded the document as AUTHENTIC.
+
+    Only STATUS_CHANGED events whose actor is the assigned recommender are
+    considered; those are written exclusively by set_authenticity().
+    """
+    prefix = _authenticity_prefix(document_id)
+    descriptions = db.scalars(
+        select(VerificationHistory.description)
+        .where(VerificationHistory.verification_id == verification.verification_id)
+        .where(VerificationHistory.event_type == "STATUS_CHANGED")
+        .where(VerificationHistory.actor_recommender_id == verification.recommender_id)
+        .order_by(VerificationHistory.history_id)
+    )
+    latest = None
+    for description in descriptions:
+        if description and description.startswith(prefix):
+            latest = description
+    return latest is not None and latest.endswith("-> AUTHENTIC")
 
 
 def delete_document(db: Session, user: CurrentUser, document_id: int) -> None:

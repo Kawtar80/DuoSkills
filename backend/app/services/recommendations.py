@@ -49,17 +49,23 @@ def get_signature(db: Session, recommendation_id: int) -> DigitalSignature | Non
     return db.scalar(select(DigitalSignature).where(DigitalSignature.recommendation_id == recommendation_id))
 
 
+def _signature_out(db: Session, recommendation_id: int) -> dict | None:
+    signature = get_signature(db, recommendation_id)
+    return signatures.to_out(db, signature) if signature else None
+
+
 def to_out(db: Session, rec: Recommendation) -> dict:
     return {
         "recommendation_id": rec.recommendation_id,
         "recommender_id": rec.recommender_id,
+        "recommender": signatures.recommender_identity(db, rec.recommender_id),
         "experience_id": rec.experience_id,
         "content": rec.content,
         "created_at": rec.created_at,
         "status": rec.status,
         "skill_ids": _skill_ids(db, rec.recommendation_id),
         "document_ids": _document_ids(db, rec.recommendation_id),
-        "signature": get_signature(db, rec.recommendation_id),
+        "signature": _signature_out(db, rec.recommendation_id),
     }
 
 

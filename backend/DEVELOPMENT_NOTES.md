@@ -175,8 +175,93 @@ Each entry: **what**, **why**, **alternatives**, **concepts**, **limitations**.
 - Every test builds a new SQLite file from `duoskills_schema.sql` (real
   triggers) in a temp folder, and overrides `get_db`. Uploads go to a temp
   folder. Argon2 uses cheaper parameters **in tests only**.
-- 66 tests: auth, CRUD, DB integrity, business rules, cross-user security,
-  tampering detection and the full end-to-end flow.
+- 89 tests: auth, CRUD, DB integrity, business rules, cross-user security,
+  tampering detection, the full end-to-end flow, and the audit regressions
+  (`tests/test_audit_regressions.py`, see section 17).
+
+## 17. Security audit corrections (2026-12-14)
+
+An internal audit confirmed 14 weaknesses with probe tests. Corrections 1–6
+below were applied. **The SQL schema was not modified** (no table, column,
+constraint or trigger changed). Each probe is now a permanent regression test
+in `tests/test_audit_regressions.py`.
+
+### H1 — Skills linked to a verified experience (score inflation)
+- **Problem:** after verification, a student could link a new skill (for
+  example "Python") to the experience, and the verified evidence then counted
+  for it (+25).
+- **Fix:** `crud/experiences.py::_require_unlocked_skills` refuses both
+  **link and unlink** (409) once the experience is locked (evidence submitted
+  or recommendation finalized). The experience's `skill_ids` are now part of
+  the **signed content** (`signatures._experience_payload`), so a skill added
+  directly in the database invalidates the signature.
+- **Trade-off:** to claim another skill for the same activity, the student
+  creates a new experience. Signatures created *before* this change (none
+  existed) would no longer verify, because the signed content format changed.
+
+### H3 — CORS
+- **Fix:** `CORS_ALLOWED_ORIGINS` (comma-separated exact origins) is
+  parsed by `config.parse_cors_origins`. Wildcards and malformed origins stop
+  the app at startup. `CORSMiddleware` is only added when the list is not empty,
+  with `allow_credentials=False` (bearer tokens, no cookies) and explicit
+  methods and headers.
+- **Alternative:** a same-origin reverse proxy (no CORS at all).
+
+### M4 / H2 — Distinct-recommender scoring, visible identity
+- **Fix:** the verification component now counts **distinct recommenders**
+  (25 each, max 50), like the endorsement component (20 each, max 40). One
+  recommender can contribute at most **45**, however many evidence items they
+  verify. Getting more requires several independent accounts.
+- Recommender identity (`recommender_id`, name, email,
+  `identity_verified: false`) is exposed on verifications, recommendations,
+  signatures (`signer`), and in the trust breakdown (`verified_by`,
+  `endorsed_by`). Trust and signature-check responses carry an
+  `identity_disclaimer`.
+- **Remaining limitation (H2, NOT fixed):** recommender accounts are **not
+  identity-verified**. Anyone can register as a recommender with any email,
+  and the self-check only compares exact emails. A student controlling one
+  extra recommender account can still reach 45 points and produce valid
+  signatures. **A valid signature or a high score proves that a DuoSkills
+  account vouched, NOT who that person is in real life.** A real fix needs a
+  schema change (email verification, institutional domains or manual vetting
+  of recommenders) and was not started.
+
+### M1 — Document authenticity per verification
+- **Problem:** `Document.authenticity_status` is global, so a document
+  authenticated in verification A counted in verification B, whose
+  recommender never reviewed it.
+- **Fix (no schema change):** completion now requires that **this
+  verification's recommender, inside this verification**, last recorded the
+  document as AUTHENTIC. The proof is read from the append-only history
+  (`documents.authenticated_in_verification`). The events are written in one
+  exact format by `authenticity_event_description`, and only
+  `STATUS_CHANGED` events whose actor is the assigned recommender count.
+  Confirming an unchanged status writes **history only** (no Document
+  UPDATE), so a document frozen by a completed verification can still be
+  reviewed in a new one.
+- **Limitation:** this relies on a fixed description format in the history.
+  A dedicated `VerificationDocumentReview` table would be cleaner (schema
+  change, proposed).
+
+### M2 — Signature verification re-hashes files
+- **Fix:** `check_signature` re-computes the SHA-256 of every signed
+  document's **actual file** (`files_intact`). A missing or modified file, a
+  missing row or an invalid path gives `valid: false` with an explanation. If
+  the signed record itself is gone, the check also fails safely (no 500).
+
+### M5 — Account deletion cancels open verifications
+- **Fix:** `crud/accounts.py::_cancel_open_verifications` cancels every DRAFT
+  verification of the account (student: verifications of their evidence;
+  recommender: assigned ones). Each gets a `CANCELLED` history entry, **in
+  the same transaction** as the anonymization. COMPLETED verifications and
+  their signatures are untouched.
+
+### Still open from the audit (not in scope of this round)
+M3 (rejected evidence still needs an authentic document: trigger change),
+M6 (personal data retained after deletion), M7 (tokens survive a password
+change), M8 (no login rate limiting), M9 (upload size enforced late, no
+quota), and L1–L12 (deletion without password, free self-declared points,
+skill-name race, etc.).
 
 ## Dependencies added
 
@@ -185,6 +270,7 @@ Each entry: **what**, **why**, **alternatives**, **concepts**, **limitations**.
 | `PyJWT` | access tokens |
 | `pwdlib[argon2]` (+ argon2-cffi, cffi, pycparser) | password hashing |
 | `python-multipart` | file uploads (`UploadFile`, `Form`) |
+| *(none for the audit fixes)* | CORS uses FastAPI's built-in `CORSMiddleware` |
 | `pytest`, `httpx` (dev) | tests / `TestClient` |
 
 ## Proposed schema migrations (NOT applied — need your approval)
@@ -193,3 +279,6 @@ Each entry: **what**, **why**, **alternatives**, **concepts**, **limitations**.
 2. `Student/Recommender.email_verified_at` + verification tokens (identity trust).
 3. A `RecommendationRequest` table (explicit invitations).
 4. An admin role for skill catalog moderation.
+5. Recommender identity verification (fixes H2).
+6. A per-verification document review table (cleaner M1).
+7. Relax `trg_verification_completion_guard` for REJECTED evidence (M3).

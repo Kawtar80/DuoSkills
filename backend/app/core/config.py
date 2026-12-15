@@ -6,6 +6,7 @@ secret is missing, the application refuses to start with a clear message.
 """
 
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -29,6 +30,32 @@ def _required(name: str) -> str:
     return value
 
 
+_ORIGIN_RE = re.compile(r"^https?://[A-Za-z0-9.\-]+(:\d{1,5})?$")
+
+
+def parse_cors_origins(raw: str) -> list[str]:
+    """Parse CORS_ALLOWED_ORIGINS (comma-separated, exact origins only).
+
+    Audit fix H3: wildcards are refused. Each entry must be an exact origin
+    such as http://localhost:5173 (scheme + host + optional port, no path,
+    no trailing slash), because browsers compare origins character by character.
+    """
+    origins = []
+    for item in raw.split(","):
+        origin = item.strip()
+        if not origin:
+            continue
+        if "*" in origin:
+            raise RuntimeError("CORS_ALLOWED_ORIGINS must not contain wildcards ('*')")
+        if not _ORIGIN_RE.match(origin):
+            raise RuntimeError(
+                f"Invalid origin in CORS_ALLOWED_ORIGINS: {origin!r} "
+                "(expected e.g. http://localhost:5173, without path or trailing slash)"
+            )
+        origins.append(origin)
+    return origins
+
+
 class Settings:
     """All configuration values in one place."""
 
@@ -46,6 +73,11 @@ class Settings:
         # Digital signatures (HMAC key, deliberately separate from the JWT key)
         self.signature_secret_key: str = _required("SIGNATURE_SECRET_KEY")
         self.signature_key_id: str = os.getenv("SIGNATURE_KEY_ID", "server-hmac-v1")
+
+        # Browser origins allowed to call the API (empty = no cross-origin access)
+        self.cors_allowed_origins: list[str] = parse_cors_origins(
+            os.getenv("CORS_ALLOWED_ORIGINS", "")
+        )
 
         # Uploaded documents
         self.document_storage_dir: Path = Path(

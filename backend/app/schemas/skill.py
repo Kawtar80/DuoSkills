@@ -3,6 +3,7 @@ from typing import Annotated
 from pydantic import StringConstraints
 
 from app.schemas.common import InputModel, Name, OutputModel, SkillLevel
+from app.schemas.signature import RecommenderIdentity
 
 Category = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
@@ -33,7 +34,8 @@ class StudentSkillUpdate(InputModel):
 class TrustBreakdown(OutputModel):
     """Every component of the confidence score, so the score is explainable."""
 
-    verified_evidence_count: int
+    verified_evidence_count: int  # informational: points come from distinct recommenders
+    verifying_recommender_count: int
     verified_evidence_points: int
     endorsing_recommender_count: int
     endorsement_points: int
@@ -42,7 +44,10 @@ class TrustBreakdown(OutputModel):
     pending_evidence_count: int
     rejected_evidence_count: int
     confidence_score: int
+    verified_by: list[RecommenderIdentity]
+    endorsed_by: list[RecommenderIdentity]
     explanation: str
+    identity_disclaimer: str
 
 
 class StudentSkillOut(OutputModel):

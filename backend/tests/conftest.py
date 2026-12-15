@@ -11,6 +11,7 @@ import os
 os.environ["JWT_SECRET_KEY"] = "test-jwt-secret-key-not-for-production-0123456789"
 os.environ["SIGNATURE_SECRET_KEY"] = "test-signature-secret-key-not-for-production-0123"
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"  # app engine is never used by tests
+os.environ["CORS_ALLOWED_ORIGINS"] = "http://localhost:5173"
 
 import sqlite3  # noqa: E402
 from pathlib import Path  # noqa: E402

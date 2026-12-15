@@ -118,8 +118,22 @@ def delete_experience(db: Session, student_id: int, experience_id: int) -> None:
     commit_or_conflict(db)
 
 
+def _require_unlocked_skills(db: Session, experience_id: int) -> None:
+    """Audit fix H1: once an experience is locked, its skill list is frozen.
+
+    Otherwise a student could attach a new skill to an already-verified
+    experience and the verified evidence would count for that skill too.
+    """
+    if is_locked(db, experience_id):
+        raise ConflictError(
+            "Skills of this experience cannot change: it has evidence submitted for "
+            "verification or a finalized recommendation. Create a new experience instead."
+        )
+
+
 def link_skill(db: Session, student_id: int, experience_id: int, skill_id: int) -> None:
     get_owned_experience(db, student_id, experience_id)
+    _require_unlocked_skills(db, experience_id)
     get_skill(db, skill_id)
     if db.get(ExperienceSkill, (experience_id, skill_id)) is not None:
         raise ConflictError("Skill already linked to this experience")
@@ -131,6 +145,7 @@ def unlink_skill(db: Session, student_id: int, experience_id: int, skill_id: int
     """Refused if a recommendation about this experience vouches for the skill:
     the recommendation would then endorse a skill the experience no longer claims."""
     get_owned_experience(db, student_id, experience_id)
+    _require_unlocked_skills(db, experience_id)
     link = db.get(ExperienceSkill, (experience_id, skill_id))
     if link is None:
         raise NotFoundError("Skill is not linked to this experience")

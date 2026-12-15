@@ -9,6 +9,7 @@ from app.schemas.common import (
     LongText,
     OutputModel,
 )
+from app.schemas.signature import RecommenderIdentity
 
 Comment = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 
@@ -56,6 +57,7 @@ class VerificationEvidenceOut(OutputModel):
 class VerificationOut(OutputModel):
     verification_id: int
     recommender_id: int
+    recommender: RecommenderIdentity
     status: str
     created_at: str
     completed_at: str | None

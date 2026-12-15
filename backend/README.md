@@ -39,6 +39,7 @@ Put the two generated values in `.env`:
 | `DATABASE_URL` | no | Default `sqlite:///backend/database/duoskills.db`. |
 | `DOCUMENT_STORAGE_DIR` | no | Where uploaded files go (default `backend/storage/documents`). |
 | `MAX_UPLOAD_SIZE_BYTES` | no | Default 10 MB. |
+| `CORS_ALLOWED_ORIGINS` | no | Frontend origins allowed to call the API, comma-separated, exact (e.g. `http://localhost:5173`). `*` is refused. Empty = no cross-origin access. |
 
 The app **refuses to start** if a required secret is missing. `.env` and
 `storage/` are git-ignored: never commit them.
@@ -161,8 +162,10 @@ A verification can only be **completed** when:
 1. it is still DRAFT,
 2. every evidence has a final decision (ACCEPTED or REJECTED; REJECTED needs a comment),
 3. every evidence is supported by a justification with at least one document
-   that is **AUTHENTIC** (human decision) and whose file still matches its
-   **SHA-256** (re-checked at completion time).
+   that **this verification's recommender** marked AUTHENTIC **in this
+   verification** (an authentication from another verification does not
+   count), and whose file still matches its **SHA-256** (re-checked at
+   completion time).
 
 After COMPLETED or CANCELLED, nothing about the verification can change.
 
@@ -179,13 +182,21 @@ For one student and one skill, using the student's experiences linked to that sk
 
 | Component | Counted | Points | Max |
 |---|---|---|---|
-| Verified evidence | ACCEPTED in a COMPLETED verification **and** signed | 25 each | 50 |
-| Endorsements | distinct recommenders with a FINALIZED, signed recommendation naming the skill | 20 each | 40 |
+| Verification | **distinct recommenders** who ACCEPTED (and signed) evidence in a COMPLETED verification | 25 each | 50 |
+| Endorsements | **distinct recommenders** with a FINALIZED, signed recommendation naming the skill | 20 each | 40 |
 | Self-declared evidence | evidence not verified (and not rejected) | 5 each | 10 |
 
 Why: independent third-party verification is worth much more than a
-self-declaration; counting *distinct* recommenders prevents one person from
-inflating the score. The self-declared `level` (BEGINNER → EXPERT) is **not**
+self-declaration. Counting *distinct* recommenders means one person can add
+at most 25 + 20 = 45 points, however many items they verify.
+
+The response lists **who** verified and endorsed (`verified_by`,
+`endorsed_by`: name, email, `identity_verified: false`).
+
+> **Identity limitation:** recommender accounts are not identity-verified.
+> A score or a valid signature proves that a DuoSkills account vouched, **not**
+> who that person is in real life. A student controlling a second recommender
+> account can still reach 45 points. Always look at `verified_by`. The self-declared `level` (BEGINNER → EXPERT) is **not**
 used: confidence measures credibility, not proficiency.
 
 ## 10. Important business rules (enforced server-side)
@@ -204,8 +215,14 @@ used: confidence measures credibility, not proficiency.
   bytes); stored under a random name; cannot be deleted while used.
 - **History** and **signatures**: append-only (no API to modify them, and
   database triggers block UPDATE/DELETE).
-- **Signatures** can be re-verified at any time: the signed content is rebuilt
-  from current data, so tampering (even directly in the database) is detected.
+- **Signatures** can be re-verified at any time: the signed content (including
+  the experience's skills) is rebuilt from current data and every signed file
+  is re-hashed, so tampering in the database or on disk is detected
+  (`valid: false`, never a server error).
+- **Experience skills** cannot be linked or unlinked once the experience is
+  locked.
+- **Account deletion** cancels the account's DRAFT verifications (with a
+  history entry) in the same transaction.
 
 ## 11. Database architecture
 

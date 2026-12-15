@@ -1,7 +1,7 @@
 from pydantic import Field
 
 from app.schemas.common import InputModel, LongText, OutputModel
-from app.schemas.signature import SignatureOut
+from app.schemas.signature import RecommenderIdentity, SignatureOut
 
 
 class RecommendationCreate(InputModel):
@@ -22,6 +22,7 @@ class RecommendationDocumentLink(InputModel):
 class RecommendationOut(OutputModel):
     recommendation_id: int
     recommender_id: int
+    recommender: RecommenderIdentity
     experience_id: int
     content: str
     created_at: str

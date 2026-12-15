@@ -4,13 +4,15 @@ Both tables have the same columns, so one set of functions handles both,
 selected by `role`.
 """
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session
 
 from app.core.database import commit_or_conflict, utc_now_iso
 from app.core.errors import BadRequestError, ConflictError, NotFoundError
 from app.core.security import hash_password, verify_password
-from app.models import Recommender, Student
+from app.dependencies.auth import CurrentUser
+from app.models import Recommender, Student, Verification, VerificationEvidence
+from app.services import history
 
 # An unusable password hash: verify_password() can never match it.
 _DISABLED_PASSWORD_HASH = "!disabled"
@@ -79,6 +81,26 @@ def change_password(db: Session, account, current_password: str, new_password: s
     commit_or_conflict(db)
 
 
+def _cancel_open_verifications(db: Session, role: str, ident: int) -> None:
+    """Cancel (no commit) every DRAFT verification the account takes part in:
+    as the student who submitted the evidence, or as the assigned recommender."""
+    query = select(Verification).where(Verification.status == "DRAFT")
+    if role == "student":
+        query = query.where(
+            exists()
+            .where(VerificationEvidence.verification_id == Verification.verification_id)
+            .where(VerificationEvidence.submitted_by_student_id == ident)
+        )
+    else:
+        query = query.where(Verification.recommender_id == ident)
+    actor = CurrentUser(role=role, id=ident, account=None)
+    for verification in db.scalars(query).all():
+        verification.status = "CANCELLED"
+        history.record(db, verification.verification_id, actor, "CANCELLED",
+                       f"Automatically cancelled: the {role} deleted their account")
+    db.flush()
+
+
 def delete_account(db: Session, role: str, account) -> None:
     """Delete an account by ANONYMIZING it (never a physical DELETE).
 
@@ -89,7 +111,12 @@ def delete_account(db: Session, role: str, account) -> None:
     consistent. The schema's trigger only allows
     ACTIVE -> DELETION_PENDING -> ANONYMIZED, so we follow both steps
     inside ONE transaction.
+
+    Audit fix M5: the account's open (DRAFT) verifications are cancelled
+    first, each with a CANCELLED history entry, in the SAME transaction, so
+    nobody can complete or sign a verification for a deleted account.
     """
+    _cancel_open_verifications(db, role, account_id(account))
     now = utc_now_iso()
     account.status = "DELETION_PENDING"
     account.deletion_requested_at = now

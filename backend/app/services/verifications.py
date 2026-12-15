@@ -35,7 +35,12 @@ from app.services.access import (
     get_visible_verification,
     verification_student_id,
 )
-from app.services.documents import storage_path, is_uploader, sha256_of_file
+from app.services.documents import (
+    authenticated_in_verification,
+    is_uploader,
+    sha256_of_file,
+    storage_path,
+)
 
 # --- Reading -------------------------------------------------------------------
 
@@ -54,6 +59,7 @@ def to_out(db: Session, verification: Verification) -> dict:
     return {
         "verification_id": verification.verification_id,
         "recommender_id": verification.recommender_id,
+        "recommender": signatures.recommender_identity(db, verification.recommender_id),
         "status": verification.status,
         "created_at": verification.created_at,
         "completed_at": verification.completed_at,
@@ -91,15 +97,14 @@ def list_history(db: Session, user: CurrentUser, verification_id: int) -> list[V
     )
 
 
-def list_signatures(db: Session, user: CurrentUser, verification_id: int) -> list[DigitalSignature]:
+def list_signatures(db: Session, user: CurrentUser, verification_id: int) -> list[dict]:
     get_visible_verification(db, user, verification_id)
-    return list(
-        db.scalars(
-            select(DigitalSignature)
-            .where(DigitalSignature.verification_id == verification_id)
-            .order_by(DigitalSignature.signature_id)
-        )
+    rows = db.scalars(
+        select(DigitalSignature)
+        .where(DigitalSignature.verification_id == verification_id)
+        .order_by(DigitalSignature.signature_id)
     )
+    return [signatures.to_out(db, signature) for signature in rows]
 
 
 def list_justifications(db: Session, user: CurrentUser, verification_id: int) -> list[dict]:
@@ -300,9 +305,13 @@ def add_justification(db: Session, user: CurrentUser, verification_id: int, data
     return next(j for j in list_justifications(db, user, verification_id) if j["justification_id"] == jid)
 
 
-def _completion_problems(db: Session, verification_id: int) -> list[str]:
-    """Same rules as the trigger `trg_verification_completion_guard`, plus a
-    fresh SHA-256 check of every supporting document."""
+def _completion_problems(db: Session, verification: Verification) -> list[str]:
+    """Same rules as the trigger `trg_verification_completion_guard`, plus:
+    - a fresh SHA-256 check of every supporting document;
+    - (audit fix M1) the document must have been authenticated by THIS
+      verification's recommender inside THIS verification, not merely carry
+      AUTHENTIC from another verification."""
+    verification_id = verification.verification_id
     links = _links(db, verification_id)
     if not links:
         return ["A verification requires at least one evidence"]
@@ -321,10 +330,15 @@ def _completion_problems(db: Session, verification_id: int) -> list[str]:
             .where(Document.integrity_status == "VALID")
             .where(Document.authenticity_status == "AUTHENTIC")
         ).all()
-        intact = [d for d in documents if sha256_of_file(storage_path(d)) == d.file_hash]
-        if not intact:
+        usable = [
+            d for d in documents
+            if authenticated_in_verification(db, verification, d.document_id)
+            and sha256_of_file(storage_path(d)) == d.file_hash
+        ]
+        if not usable:
             problems.append(
-                f"Evidence #{link.evidence_id} needs a justification with an authenticated, intact document"
+                f"Evidence #{link.evidence_id} needs a justification with an intact document "
+                "authenticated by this verification's recommender"
             )
     return problems
 
@@ -338,7 +352,7 @@ def complete(db: Session, recommender: CurrentUser, verification_id: int) -> Ver
     verification = get_visible_verification(db, recommender, verification_id)
     _require_assigned_recommender(recommender, verification)
     _require_draft(verification)
-    problems = _completion_problems(db, verification_id)
+    problems = _completion_problems(db, verification)
     if problems:
         raise ConflictError("Verification cannot be completed: " + "; ".join(problems))
 

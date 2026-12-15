@@ -1,4 +1,5 @@
 from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,7 @@ from app.api import (
     skills,
     verifications,
 )
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.errors import register_error_handlers
 
@@ -27,6 +29,19 @@ app = FastAPI(
 )
 
 register_error_handlers(app)
+
+# CORS (audit fix H3): only the exact origins listed in CORS_ALLOWED_ORIGINS.
+# allow_credentials stays False: the API uses bearer tokens in the
+# Authorization header, not cookies, so browsers need no credentials mode.
+if settings.cors_allowed_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_allowed_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["X-Content-SHA256"],
+    )
 
 for module in (auth, skills, experiences, evidences, verifications, documents, recommendations, signatures):
     app.include_router(module.router)
