@@ -1,4 +1,4 @@
-#Ce fichier servira à centraliser les imports de tous nos modèles SQLAlchemy.
+# Centralise les imports de tous les modèles SQLAlchemy.
 
 from app.models.student import Student
 from app.models.skill import Skill

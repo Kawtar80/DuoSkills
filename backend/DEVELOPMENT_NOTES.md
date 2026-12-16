@@ -136,7 +136,8 @@ Each entry: **what**, **why**, **alternatives**, **concepts**, **limitations**.
   vouched for (content, skills, evidence, experience, document hashes),
   hashes it (SHA-256) and computes `HMAC-SHA256(SIGNATURE_SECRET_KEY,
   "HMAC-SHA256|key_id|recommender:id|hash")`. `/signatures/{id}/verify`
-  rebuilds the payload from current data and compares both values.
+  rebuilds the payload from current data (including the experience's skills),
+  re-hashes every signed file and compares both values (see §17, H1 and M2).
 - **Why:** this detects any later change, even one made directly in the
   database. It needs no new dependency and is easy to understand.
 - **Alternative:** per-recommender Ed25519 key pairs (`cryptography` lib)
@@ -181,10 +182,10 @@ Each entry: **what**, **why**, **alternatives**, **concepts**, **limitations**.
 
 ## 17. Security audit corrections (2026-12-14)
 
-An internal audit confirmed 14 weaknesses with probe tests. Corrections 1–6
-below were applied. **The SQL schema was not modified** (no table, column,
-constraint or trigger changed). Each probe is now a permanent regression test
-in `tests/test_audit_regressions.py`.
+An internal security audit classified its findings by severity (H = high,
+M = medium, L = low). The six corrections below were applied. **The SQL schema
+was not modified** (no table, column, constraint or trigger changed). Each
+correction is covered by a regression test in `tests/test_audit_regressions.py`.
 
 ### H1 — Skills linked to a verified experience (score inflation)
 - **Problem:** after verification, a student could link a new skill (for
@@ -256,7 +257,7 @@ in `tests/test_audit_regressions.py`.
   the same transaction** as the anonymization. COMPLETED verifications and
   their signatures are untouched.
 
-### Still open from the audit (not in scope of this round)
+### Open audit findings
 M3 (rejected evidence still needs an authentic document: trigger change),
 M6 (personal data retained after deletion), M7 (tokens survive a password
 change), M8 (no login rate limiting), M9 (upload size enforced late, no
@@ -273,7 +274,7 @@ skill-name race, etc.).
 | *(none for the audit fixes)* | CORS uses FastAPI's built-in `CORSMiddleware` |
 | `pytest`, `httpx` (dev) | tests / `TestClient` |
 
-## Proposed schema migrations (NOT applied — need your approval)
+## Proposed schema migrations (not applied — require team approval)
 
 1. `Verification.student_id` (makes ownership explicit).
 2. `Student/Recommender.email_verified_at` + verification tokens (identity trust).

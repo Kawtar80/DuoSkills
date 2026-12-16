@@ -6,7 +6,7 @@ from app.schemas.common import EvidenceType, InputModel, OutputModel
 
 Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)]
 
-# Derived, not stored: see services/evidence_status.py
+# Derived, not stored: see crud/evidences.py::verification_status
 EvidenceVerificationStatus = Literal["NOT_SUBMITTED", "PENDING", "VERIFIED", "REJECTED"]
 
 

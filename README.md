@@ -1,4 +1,4 @@
-# DuoSkills.:
+# DuoSkills
 
 Platform helping high school and university students identify, document and
 get verified the skills they gain outside traditional transcripts.

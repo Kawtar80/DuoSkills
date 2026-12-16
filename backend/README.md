@@ -196,8 +196,10 @@ The response lists **who** verified and endorsed (`verified_by`,
 > **Identity limitation:** recommender accounts are not identity-verified.
 > A score or a valid signature proves that a DuoSkills account vouched, **not**
 > who that person is in real life. A student controlling a second recommender
-> account can still reach 45 points. Always look at `verified_by`. The self-declared `level` (BEGINNER → EXPERT) is **not**
-used: confidence measures credibility, not proficiency.
+> account can still reach 45 points. Always look at `verified_by`.
+
+The self-declared `level` (BEGINNER → EXPERT) is **not** used: confidence
+measures credibility, not proficiency.
 
 ## 10. Important business rules (enforced server-side)
 

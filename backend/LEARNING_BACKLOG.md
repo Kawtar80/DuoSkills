@@ -1,7 +1,7 @@
 # Learning backlog
 
-Concepts used in this backend that you should understand before maintaining it.
-Update the **Status** column as you study: `Not studied` → `Partial` → `Understood`.
+Concepts to master before maintaining this backend.
+The **Status** column tracks the maintainer's progress: `Not studied` → `Partial` → `Understood`.
 
 | # | Concept | Where in the code | Why it matters | Priority | Status |
 |---|---|---|---|---|---|
@@ -11,7 +11,7 @@ Update the **Status** column as you study: `Not studied` → `Partial` → `Unde
 | 4 | Authentication vs authorization; ownership checks | `dependencies/auth.py`, `services/access.py` | Being logged in ≠ allowed to touch a record; 404 vs 403 convention | High | Not studied |
 | 5 | JWT (claims, `exp`, signature, why we fix the algorithm) | `core/security.py` | Token forgery / expiry; never trust the token's `alg` | High | Not studied |
 | 6 | Password hashing with Argon2 (salt, slow hashes, timing) | `core/security.py`, `crud/accounts.py` | Never store or compare plain passwords | High | Not studied |
-| 7 | SQLite constraints & triggers (FK, CHECK, UNIQUE, `RAISE(ABORT)`) | `database/duoskills_schema.sql` | The database is the last line of defense for business rules | High | Partial (you wrote it) |
+| 7 | SQLite constraints & triggers (FK, CHECK, UNIQUE, `RAISE(ABORT)`) | `database/duoskills_schema.sql` | The database is the last line of defense for business rules | High | Partial |
 | 8 | `PRAGMA foreign_keys` and SQLAlchemy events | `core/database.py` | Without it SQLite silently ignores all FKs | High | Not studied |
 | 9 | pytest fixtures, `TestClient`, dependency overrides | `tests/conftest.py` | How tests get an isolated DB and logged-in users | High | Not studied |
 | 10 | Mapping DB errors to HTTP (IntegrityError → 409) | `core/database.py`, `core/errors.py` | Clean API errors without leaking schema details | Medium | Not studied |
@@ -32,10 +32,10 @@ Update the **Status** column as you study: `Not studied` → `Partial` → `Unde
 
 ## Recommended learning order
 
-1. **Python typing + Pydantic** (#3): you read schemas everywhere.
+1. **Python typing + Pydantic** (#3): schemas are used by every endpoint.
 2. **FastAPI basics + `Depends`** (#2): follow one request from router to response.
 3. **SQLAlchemy session, `select`, transactions** (#1, #14, #8).
-4. **Constraints & triggers** (#7, #15, #10): link your SQL schema to the 409 errors.
+4. **Constraints & triggers** (#7, #15, #10): connect the SQL schema to the 409 errors.
 5. **pytest** (#9): run `pytest -v tests/test_workflow.py`, then read it step by step.
 6. **Auth** (#6, #5, #4): hashing, tokens, then ownership.
 7. **Trust features** (#11, #12, #13, #16): documents, signatures, history.
@@ -44,4 +44,4 @@ Update the **Status** column as you study: `Not studied` → `Partial` → `Unde
 
 Suggested exercise: trace `POST /verifications/{id}/complete` from
 `api/verifications.py` → `services/verifications.py::complete` → triggers in
-the SQL schema → `services/signatures.py`, then explain it in your own words.
+the SQL schema → `services/signatures.py`, and write a short explanation of each step.

@@ -1,7 +1,7 @@
 """Regression tests for the security audit corrections (H1, H3, M1, M2, M4/H2, M5).
 
-Each former audit probe now asserts the CORRECTED behaviour, next to the
-legitimate workflow that must keep working. Like every test, these run on a
+Each test checks the corrected behaviour, next to the legitimate workflow
+that must keep working. Like every test, these run on a
 fresh temporary database built from database/duoskills_schema.sql.
 """
 
@@ -59,7 +59,7 @@ def test_h1_link_and_unlink_forbidden_once_submitted(client, student, experience
 
 
 def test_h1_verified_evidence_cannot_be_reused_for_new_skill(client, student, recommender, experience, evidence, verification):
-    """Former probe P1: score inflation by linking a skill after verification."""
+    """Regression: score inflation by linking a skill after verification."""
     _prepare_completable(client, student, recommender, evidence, verification)
     _complete(client, recommender, verification)
     _, h = student
@@ -119,7 +119,7 @@ def test_h3_origin_configuration_is_strict():
 
 
 def test_m4_one_recommender_counts_once(client, student, recommender, skill, experience, evidence, verification):
-    """Former probe P14: one recommender verifying two evidence gave 50 points."""
+    """Regression: one recommender verifying two evidence gave 50 points."""
     _, h = student
     second = _new_evidence(client, h, experience["experience_id"])
     client.post(f"/verifications/{verification['verification_id']}/evidences", headers=h,
@@ -149,7 +149,7 @@ def test_m4_two_independent_recommenders_reach_cap(client, student, recommender,
 
 
 def test_h2_sockpuppet_is_capped_and_identity_is_visible(client, student, skill, experience, evidence):
-    """Former probe P4: a student's own second recommender account. Not preventable
+    """Regression: a student's own second recommender account. Not preventable
     without identity verification, but capped at 45 and shown to the reader."""
     _, h = student
     fake = new_user(client, "recommender", "alice.other@example.com")
@@ -210,7 +210,7 @@ def _second_verification_reusing(client, student, experience, recommender_for_v2
 
 
 def test_m1_reused_document_needs_review_by_new_recommender(client, student, recommender, other_recommender, experience, evidence, verification):
-    """Former probe P3: R2 completed using R1's authentication."""
+    """Regression: R2 completed using R1's authentication."""
     doc = _prepare_completable(client, student, recommender, evidence, verification)
     _complete(client, recommender, verification)
     v2 = _second_verification_reusing(client, student, experience, other_recommender, doc)
@@ -254,7 +254,7 @@ def test_m1_document_id_prefix_does_not_collide():
 
 
 def test_m2_modified_file_invalidates_signature(client, student, recommender, evidence, verification):
-    """Former probe P2: a file replaced on disk still verified as valid."""
+    """Regression: a file replaced on disk still verified as valid."""
     _prepare_completable(client, student, recommender, evidence, verification)
     _complete(client, recommender, verification)
     _, h = student
@@ -317,7 +317,7 @@ def test_m2_recommendation_document_tampering_detected(client, student, recommen
 
 
 def test_m5_student_deletion_cancels_drafts_with_history(client, student, recommender, evidence, verification):
-    """Former probe P8: recommender could still complete after the student left."""
+    """Regression: recommender could still complete after the student left."""
     _prepare_completable(client, student, recommender, evidence, verification)
     assert client.delete("/accounts/me", headers=student[1]).status_code == 204
     vid = verification["verification_id"]
