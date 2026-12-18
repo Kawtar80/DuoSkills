@@ -30,9 +30,6 @@ app = FastAPI(
 
 register_error_handlers(app)
 
-# CORS (audit fix H3): only the exact origins listed in CORS_ALLOWED_ORIGINS.
-# allow_credentials stays False: the API uses bearer tokens in the
-# Authorization header, not cookies, so browsers need no credentials mode.
 if settings.cors_allowed_origins:
     app.add_middleware(
         CORSMiddleware,
