@@ -36,13 +36,15 @@ Put the two generated values in `.env`:
 | `SIGNATURE_SECRET_KEY` | yes | Signs recommendations and verified evidence. ≥ 32 chars, different from the JWT key. **Changing it makes existing signatures unverifiable.** |
 | `SIGNATURE_KEY_ID` | no | Label stored with each signature (default `server-hmac-v1`). |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | no | Token lifetime (default 60). |
-| `DATABASE_URL` | no | Default `sqlite:///backend/database/duoskills.db`. |
+| `DATABASE_URL` | no (local) / **yes (production)** | SQLAlchemy URL of the database. Use an **absolute** path: `sqlite:////absolute/path/duoskills.db` (a relative path depends on the folder uvicorn is started from). If unset, the app silently uses `backend/database/duoskills.db`, the development database; if that file does not exist, SQLite creates an empty one: the app starts and `/db-check` answers 200, but every request that reads or writes data fails with 500. An empty value (`DATABASE_URL=`) prevents startup. Production setup: [frontend/docs/DEPLOIEMENT.md](../frontend/docs/DEPLOIEMENT.md). |
 | `DOCUMENT_STORAGE_DIR` | no | Where uploaded files go (default `backend/storage/documents`). |
 | `MAX_UPLOAD_SIZE_BYTES` | no | Default 10 MB. |
 | `CORS_ALLOWED_ORIGINS` | no | Frontend origins allowed to call the API, comma-separated, exact (e.g. `http://localhost:5173`). `*` is refused. Empty = no cross-origin access. |
 
-The app **refuses to start** if a required secret is missing. `.env` and
-`storage/` are git-ignored: never commit them.
+The app **refuses to start** if a required secret (`JWT_SECRET_KEY`,
+`SIGNATURE_SECRET_KEY`) is missing or shorter than 32 characters. The values in
+`.env.exemple` are deliberately too short, so a copied file cannot start the API
+until both secrets are replaced. `.env` and `storage/` are git-ignored: never commit them.
 
 ## 3. Database setup
 
@@ -117,6 +119,10 @@ that another user's record exists.
 
 ## 7. API endpoints
 
+Full contract (methods, roles, request and response fields, error codes):
+[frontend/docs/API_CONTRAT.md](../frontend/docs/API_CONTRAT.md). The generated OpenAPI
+schema (`/docs`, `/openapi.json`) remains the reference.
+
 | Area | Endpoints |
 |---|---|
 | Auth & account | `POST /auth/register/student`, `POST /auth/register/recommender`, `POST /auth/login`, `GET/PATCH/DELETE /accounts/me`, `POST /accounts/me/password`, `GET /recommenders/lookup?email=` |
@@ -137,7 +143,9 @@ return `{"items", "total", "limit", "offset"}`. Some lists accept filters
 401 not authenticated · 403 wrong role or not allowed for that action ·
 404 not found *or not yours* · 409 conflict with current state (duplicate,
 locked record, rule violated) · 413 file too large · 422 validation error.
-Errors always look like `{"detail": "..."}`.
+Errors always look like `{"detail": ...}`: `detail` is a **string** for business errors
+(400, 401, 403, 404, 409, 413) and a **list** of `{type, loc, msg, input}` objects for
+validation errors (422), one entry per invalid field.
 
 ## 8. Verification workflow (how evidence gets verified)
 
