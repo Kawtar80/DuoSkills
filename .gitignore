@@ -228,14 +228,34 @@ __marimo__/
 !.env.exemple
 
 #SQLite
-.db
-.sqlite
+*.db
+*.sqlite
+*.sqlite3
+
 
 #frontend
 node_modules/
+<<<<<<< HEAD
 dist/;
 
 .env
 .venv*/
 venv/
 __pycache__/
+=======
+dist/
+
+#IDE 
+vscode/
+.idea/
+
+#python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+#Uploaded documents (backend/storage)
+storage/
+>>>>>>> 9e1d9e57b7858f0a6afc0fc49506c550bae7a11f
+.vscode/
