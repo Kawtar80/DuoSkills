@@ -1,0 +1,165 @@
+[
+  {
+    "id": "fr01",
+    "attendues": [
+      "skill_003",
+      "skill_004",
+      "skill_009"
+    ],
+    "trouvees": [
+      "skill_003",
+      "skill_004"
+    ],
+    "niveaux": {
+      "skill_003": 3,
+      "skill_004": 3
+    },
+    "rejetees": []
+  },
+  {
+    "id": "fr03",
+    "attendues": [
+      "skill_002",
+      "skill_004",
+      "skill_011"
+    ],
+    "trouvees": [
+      "skill_002",
+      "skill_004"
+    ],
+    "niveaux": {
+      "skill_004": 2,
+      "skill_002": 2
+    },
+    "rejetees": []
+  },
+  {
+    "id": "fr05",
+    "attendues": [
+      "skill_001",
+      "skill_005",
+      "skill_006"
+    ],
+    "trouvees": [
+      "skill_006"
+    ],
+    "niveaux": {
+      "skill_006": 3
+    },
+    "rejetees": []
+  },
+  {
+    "id": "fr06",
+    "attendues": [
+      "skill_006",
+      "skill_007"
+    ],
+    "trouvees": [
+      "skill_006"
+    ],
+    "niveaux": {
+      "skill_006": 2
+    },
+    "rejetees": []
+  },
+  {
+    "id": "fr08",
+    "attendues": [
+      "skill_007",
+      "skill_008",
+      "skill_009"
+    ],
+    "trouvees": [
+      "skill_007",
+      "skill_008"
+    ],
+    "niveaux": {
+      "skill_007": 2,
+      "skill_008": 2
+    },
+    "rejetees": []
+  },
+  {
+    "id": "en01",
+    "attendues": [
+      "skill_001",
+      "skill_002",
+      "skill_003"
+    ],
+    "trouvees": [
+      "skill_001",
+      "skill_003"
+    ],
+    "niveaux": {
+      "skill_003": 4,
+      "skill_001": 4
+    },
+    "rejetees": []
+  },
+  {
+    "id": "en03",
+    "attendues": [
+      "skill_002",
+      "skill_010",
+      "skill_011"
+    ],
+    "trouvees": [
+      "skill_002",
+      "skill_010"
+    ],
+    "niveaux": {
+      "skill_002": 2,
+      "skill_010": 2
+    },
+    "rejetees": []
+  },
+  {
+    "id": "en05",
+    "attendues": [
+      "skill_005",
+      "skill_006"
+    ],
+    "trouvees": [
+      "skill_001",
+      "skill_006"
+    ],
+    "niveaux": {
+      "skill_006": 3,
+      "skill_001": 2
+    },
+    "rejetees": []
+  },
+  {
+    "id": "en08",
+    "attendues": [
+      "skill_004",
+      "skill_007",
+      "skill_008"
+    ],
+    "trouvees": [
+      "skill_007",
+      "skill_010"
+    ],
+    "niveaux": {
+      "skill_010": 2,
+      "skill_007": 2
+    },
+    "rejetees": []
+  },
+  {
+    "id": "en09",
+    "attendues": [
+      "skill_002",
+      "skill_012"
+    ],
+    "trouvees": [
+      "skill_002",
+      "skill_012"
+    ],
+    "niveaux": {
+      "skill_012": 2,
+      "skill_002": 2
+    },
+    "rejetees": []
+  }
+]

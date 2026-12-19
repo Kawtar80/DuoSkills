@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "niveaux": {
+    "min": 1,
+    "max": 5
+  },
+  "echelle": {
+    "1": "A participé une fois ou occasionnellement, avec de l'aide ou en suivant des consignes",
+    "2": "Le fait régulièrement, ou seul, mais pour des tâches simples",
+    "3": "A pris l'initiative au moins une fois, ou gère seul une tâche complète",
+    "4": "Le fait de façon régulière, résout les difficultés qui se présentent et aide ou guide d'autres personnes",
+    "5": "Dirige, organise ou forme d'autres personnes sur la durée, avec un résultat concret et vérifiable"
+  },
+  "competences": [
+    {
+      "id": "skill_001",
+      "name": {
+        "fr": "Organisation",
+        "en": "Organization"
+      },
+      "definition": "Planifier et préparer une activité ou un événement pour qu'il se passe bien",
+      "signes": "Fait un planning, répartit les tâches, prépare à l'avance, gère le matériel"
+    },
+    {
+      "id": "skill_002",
+      "name": {
+        "fr": "Communication",
+        "en": "Communication"
+      },
+      "definition": "Se faire comprendre et comprendre les autres",
+      "signes": "Explique à quelqu'un, accueille du public, présente, écrit, répond aux questions"
+    },
+    {
+      "id": "skill_003",
+      "name": {
+        "fr": "Leadership",
+        "en": "Leadership"
+      },
+      "definition": "Entraîner un groupe, décider, motiver",
+      "signes": "Capitaine, responsable d'un groupe, décide pour l'équipe, motive les autres"
+    },
+    {
+      "id": "skill_004",
+      "name": {
+        "fr": "Travail d'équipe",
+        "en": "Teamwork"
+      },
+      "definition": "Coopérer avec d'autres pour un objectif commun",
+      "signes": "Activité à plusieurs, rôle précis, entraide, compromis"
+    },
+    {
+      "id": "skill_005",
+      "name": {
+        "fr": "Gestion du temps",
+        "en": "Time management"
+      },
+      "definition": "Répartir son temps entre plusieurs obligations",
+      "signes": "Concilie école et activité, horaires réguliers, respecte des délais"
+    },
+    {
+      "id": "skill_006",
+      "name": {
+        "fr": "Responsabilité",
+        "en": "Responsibility"
+      },
+      "definition": "S'occuper de quelqu'un ou de quelque chose et tenir ses engagements",
+      "signes": "S'occupe d'un petit frère ou d'une petite sœur, tâche confiée, gère de l'argent ou des papiers"
+    },
+    {
+      "id": "skill_007",
+      "name": {
+        "fr": "Résolution de problèmes",
+        "en": "Problem solving"
+      },
+      "definition": "Trouver une solution quand quelque chose ne marche pas",
+      "signes": "Répare une panne, corrige un bug, gère un imprévu, cherche des solutions seul"
+    },
+    {
+      "id": "skill_008",
+      "name": {
+        "fr": "Adaptabilité",
+        "en": "Adaptability"
+      },
+      "definition": "S'adapter à un nouveau contexte, un changement ou un imprévu",
+      "signes": "Nouvelle langue, nouveau pays ou groupe, changement de rôle, apprend vite"
+    },
+    {
+      "id": "skill_009",
+      "name": {
+        "fr": "Persévérance",
+        "en": "Perseverance"
+      },
+      "definition": "Continuer malgré la difficulté, s'entraîner régulièrement pour progresser",
+      "signes": "Entraînement régulier, objectif atteint après des échecs, ne renonce pas"
+    },
+    {
+      "id": "skill_010",
+      "name": {
+        "fr": "Créativité",
+        "en": "Creativity"
+      },
+      "definition": "Imaginer et réaliser quelque chose de nouveau",
+      "signes": "Contenu créé, projet inventé, idées originales, bricolage"
+    },
+    {
+      "id": "skill_011",
+      "name": {
+        "fr": "Empathie",
+        "en": "Empathy"
+      },
+      "definition": "Comprendre et soutenir les autres, être attentif à leurs besoins",
+      "signes": "Aide des enfants ou des proches, écoute, adapte son aide à la personne"
+    },
+    {
+      "id": "skill_012",
+      "name": {
+        "fr": "Langues",
+        "en": "Languages"
+      },
+      "definition": "Utiliser plusieurs langues pour communiquer, traduire ou apprendre",
+      "signes": "Langues parlées à la maison, traduit pour d'autres, séjour à l'étranger, aide en langue"
+    }
+  ]
+}

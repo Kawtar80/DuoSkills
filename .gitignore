@@ -233,4 +233,9 @@ __marimo__/
 
 #frontend
 node_modules/
-dist/
+dist/;
+
+.env
+.venv*/
+venv/
+__pycache__/

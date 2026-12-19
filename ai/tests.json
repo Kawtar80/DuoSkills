@@ -1,0 +1,308 @@
+[
+  {
+    "id": "fr01",
+    "langue": "fr",
+    "theme": "sport",
+    "recit": "Je joue au foot dans un club depuis 6 ans, on s'entraîne 3 fois par semaine. Cette année, le coach m'a nommé capitaine et je dois motiver l'équipe quand on perd.",
+    "competences_attendues": [
+      "leadership",
+      "travail_equipe",
+      "perseverance"
+    ],
+    "attendues_ids": [
+      "skill_003",
+      "skill_004",
+      "skill_009"
+    ]
+  },
+  {
+    "id": "fr02",
+    "langue": "fr",
+    "theme": "sport",
+    "recit": "Je fais de la natation tous les mardis et samedis. Je me suis fixé comme objectif de baisser mon temps de 5 secondes et j'y suis arrivé en 4 mois, en m'entraînant même pendant les vacances.",
+    "competences_attendues": [
+      "perseverance",
+      "gestion_du_temps"
+    ],
+    "attendues_ids": [
+      "skill_009",
+      "skill_005"
+    ]
+  },
+  {
+    "id": "fr03",
+    "langue": "fr",
+    "theme": "benevolat",
+    "recit": "Le samedi matin, je distribue des repas avec 5 autres bénévoles. J'accueille les gens et j'explique le fonctionnement aux nouveaux bénévoles.",
+    "competences_attendues": [
+      "communication",
+      "travail_equipe",
+      "empathie"
+    ],
+    "attendues_ids": [
+      "skill_002",
+      "skill_004",
+      "skill_011"
+    ]
+  },
+  {
+    "id": "fr04",
+    "langue": "fr",
+    "theme": "benevolat",
+    "recit": "J'ai organisé une collecte de vêtements dans mon lycée avec deux amies. On a fait des affiches, demandé l'autorisation au proviseur et on a récolté 12 sacs.",
+    "competences_attendues": [
+      "organisation",
+      "communication",
+      "travail_equipe"
+    ],
+    "attendues_ids": [
+      "skill_001",
+      "skill_002",
+      "skill_004"
+    ]
+  },
+  {
+    "id": "fr05",
+    "langue": "fr",
+    "theme": "aide_familiale",
+    "recit": "Depuis que ma mère travaille le soir, je m'occupe de mes deux petits frères : devoirs, repas, coucher. Je gère aussi les courses de la semaine.",
+    "competences_attendues": [
+      "responsabilite",
+      "gestion_du_temps",
+      "organisation"
+    ],
+    "attendues_ids": [
+      "skill_006",
+      "skill_005",
+      "skill_001"
+    ]
+  },
+  {
+    "id": "fr06",
+    "langue": "fr",
+    "theme": "aide_familiale",
+    "recit": "Je fais rien de spécial. Ben j'aide ma mère pour les papiers, des fois je lis les courriers et je remplis les formulaires.",
+    "competences_attendues": [
+      "responsabilite",
+      "resolution_problemes"
+    ],
+    "attendues_ids": [
+      "skill_006",
+      "skill_007"
+    ]
+  },
+  {
+    "id": "fr07",
+    "langue": "fr",
+    "theme": "projet_perso",
+    "recit": "J'ai créé une chaîne YouTube où je répare des vieux téléphones. J'ai 300 abonnés, je filme, je monte les vidéos et je réponds aux commentaires.",
+    "competences_attendues": [
+      "creativite",
+      "communication",
+      "perseverance"
+    ],
+    "attendues_ids": [
+      "skill_010",
+      "skill_002",
+      "skill_009"
+    ]
+  },
+  {
+    "id": "fr08",
+    "langue": "fr",
+    "theme": "projet_perso",
+    "recit": "J'ai appris à coder seul avec des tutos pour faire un petit site pour l'atelier de mon père. Au début ça ne marchait pas, j'ai cherché des solutions pendant 2 semaines.",
+    "competences_attendues": [
+      "resolution_problemes",
+      "perseverance",
+      "adaptabilite"
+    ],
+    "attendues_ids": [
+      "skill_007",
+      "skill_009",
+      "skill_008"
+    ]
+  },
+  {
+    "id": "fr09",
+    "langue": "fr",
+    "theme": "langues",
+    "recit": "Chez moi on parle arabe et français, et je traduis pour mes grands-parents quand ils vont à la mairie ou chez le médecin. J'apprends aussi l'espagnol à l'école.",
+    "competences_attendues": [
+      "langues",
+      "communication",
+      "responsabilite"
+    ],
+    "attendues_ids": [
+      "skill_012",
+      "skill_002",
+      "skill_006"
+    ]
+  },
+  {
+    "id": "fr10",
+    "langue": "fr",
+    "theme": "langues",
+    "recit": "J'ai passé deux semaines chez un correspondant en Irlande. Au début je ne comprenais rien, puis j'ai réussi à discuter avec sa famille et ses amis.",
+    "competences_attendues": [
+      "langues",
+      "adaptabilite",
+      "communication"
+    ],
+    "attendues_ids": [
+      "skill_012",
+      "skill_008",
+      "skill_002"
+    ]
+  },
+  {
+    "id": "en01",
+    "langue": "en",
+    "theme": "sport",
+    "recit": "I play basketball for my university team. I'm the captain, so I plan the practices and make sure everyone shows up. Last month we lost three games in a row and I organised a team meeting to talk about it.",
+    "competences_attendues": [
+      "leadership",
+      "organisation",
+      "communication"
+    ],
+    "attendues_ids": [
+      "skill_003",
+      "skill_001",
+      "skill_002"
+    ]
+  },
+  {
+    "id": "en02",
+    "langue": "en",
+    "theme": "sport",
+    "recit": "I run every morning before class. I started with 2 km and now I do 10 km. I've never skipped a week, even during exams.",
+    "competences_attendues": [
+      "perseverance",
+      "gestion_du_temps"
+    ],
+    "attendues_ids": [
+      "skill_009",
+      "skill_005"
+    ]
+  },
+  {
+    "id": "en03",
+    "langue": "en",
+    "theme": "benevolat",
+    "recit": "I volunteer at a homework club for kids twice a week. I help six kids with maths and I make the sessions fun with small games.",
+    "competences_attendues": [
+      "communication",
+      "empathie",
+      "creativite"
+    ],
+    "attendues_ids": [
+      "skill_002",
+      "skill_011",
+      "skill_010"
+    ]
+  },
+  {
+    "id": "en04",
+    "langue": "en",
+    "theme": "benevolat",
+    "recit": "I helped organise a charity bake sale at my college. I contacted local shops for donations and we raised about 300 pounds.",
+    "competences_attendues": [
+      "organisation",
+      "communication",
+      "travail_equipe"
+    ],
+    "attendues_ids": [
+      "skill_001",
+      "skill_002",
+      "skill_004"
+    ]
+  },
+  {
+    "id": "en05",
+    "langue": "en",
+    "theme": "aide_familiale",
+    "recit": "My dad works night shifts, so I take care of my younger sister after school and cook dinner on weekdays.",
+    "competences_attendues": [
+      "responsabilite",
+      "gestion_du_temps"
+    ],
+    "attendues_ids": [
+      "skill_006",
+      "skill_005"
+    ]
+  },
+  {
+    "id": "en06",
+    "langue": "en",
+    "theme": "aide_familiale",
+    "recit": "I work with my mum in her small shop on Saturdays. I serve customers and count the money at the end of the day.",
+    "competences_attendues": [
+      "responsabilite",
+      "communication"
+    ],
+    "attendues_ids": [
+      "skill_006",
+      "skill_002"
+    ]
+  },
+  {
+    "id": "en07",
+    "langue": "en",
+    "theme": "projet_perso",
+    "recit": "I started a small blog about student budgeting. I write one post a week and I learned how to use social media to get readers.",
+    "competences_attendues": [
+      "communication",
+      "perseverance",
+      "creativite"
+    ],
+    "attendues_ids": [
+      "skill_002",
+      "skill_009",
+      "skill_010"
+    ]
+  },
+  {
+    "id": "en08",
+    "langue": "en",
+    "theme": "projet_perso",
+    "recit": "I built a mobile app for my class to share notes. My friends gave me feedback and I fixed the bugs they found.",
+    "competences_attendues": [
+      "resolution_problemes",
+      "adaptabilite",
+      "travail_equipe"
+    ],
+    "attendues_ids": [
+      "skill_007",
+      "skill_008",
+      "skill_004"
+    ]
+  },
+  {
+    "id": "en09",
+    "langue": "en",
+    "theme": "langues",
+    "recit": "I speak English and Urdu at home, and I'm learning French at school. I help my friends with their English homework.",
+    "competences_attendues": [
+      "langues",
+      "communication"
+    ],
+    "attendues_ids": [
+      "skill_012",
+      "skill_002"
+    ]
+  },
+  {
+    "id": "en10",
+    "langue": "en",
+    "theme": "langues",
+    "recit": "I did an exchange semester in Germany. I had to speak German every day and meet new people on my own.",
+    "competences_attendues": [
+      "langues",
+      "adaptabilite"
+    ],
+    "attendues_ids": [
+      "skill_012",
+      "skill_008"
+    ]
+  }
+]
